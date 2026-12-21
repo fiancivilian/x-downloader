@@ -155,6 +155,25 @@
         android:layout_weight="1"
         android:dividerHeight="1dp" />
 
+<TextView
+    android:id="@+id/tvCookiesStatus"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="Cookies: Belum diimpor"
+    android:textSize="12sp"
+    android:gravity="center"
+    android:layout_marginTop="8dp"
+    android:layout_marginBottom="4dp" />
+
+<Button
+    android:id="@+id/btnImportCookies"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="IMPOR COOKIES.TXT"
+    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+    android:layout_marginBottom="8dp" />
+
+
     <Button
         android:id="@+id/btnUpdate"
         style="?attr/materialButtonOutlinedStyle"
