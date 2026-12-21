@@ -21,6 +21,8 @@ import android.widget.ProgressBar
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import java.io.File
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -34,7 +36,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -66,10 +67,48 @@ class MainActivity : AppCompatActivity() {
     private val historyItems = mutableListOf<HistoryItem>()
     private val historyDisplay = mutableListOf<String>()
     private lateinit var historyAdapter: ArrayAdapter<String>
+    private lateinit var tvCookiesStatus: TextView
+
+    private val pickCookiesLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val cookieFile = File(filesDir, "cookies.txt")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    cookieFile.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                updateCookiesStatus()
+                Toast.makeText(this, "cookies.txt berhasil diimpor", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, "Gagal impor: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun updateCookiesStatus() {
+        val cookieFile = File(filesDir, "cookies.txt")
+        if (cookieFile.exists() && cookieFile.length() > 0) {
+            tvCookiesStatus.text = "Cookies: Aktif (${cookieFile.length()} bytes)"
+        } else {
+            tvCookiesStatus.text = "Cookies: Belum diimpor"
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        tvCookiesStatus = findViewById(R.id.tvCookiesStatus)
+        val btnImportCookies = findViewById<Button>(R.id.btnImportCookies)
+
+        updateCookiesStatus()
+
+        btnImportCookies.setOnClickListener {
+            pickCookiesLauncher.launch("*/*")
+        }
 
         etUrl = findViewById(R.id.etUrl)
         btnPaste = findViewById(R.id.btnPaste)
@@ -218,6 +257,10 @@ class MainActivity : AppCompatActivity() {
                         addOption("--merge-output-format", "mp4")
                         addOption("--no-mtime")
                     }
+val cookieFile = File(filesDir, "cookies.txt")
+if (cookieFile.exists() && cookieFile.length() > 0) {
+    request.addOption("--cookies", cookieFile.absolutePath)
+}
 
                     YoutubeDL.getInstance().execute(request, "x_dl") { progress, etaInSeconds, _ ->
                         runOnUiThread {
